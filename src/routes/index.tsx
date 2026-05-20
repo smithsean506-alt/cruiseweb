@@ -1,26 +1,65 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { getSession } from "@/lib/auth-store";
+import { Compass } from "lucide-react";
 
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "CRUISE — proximity-first social dating" },
+      { name: "description", content: "Find people nearby. Pin polaroids to your corkboard. Chat, match, and meet." },
+    ],
+  }),
+  component: Splash,
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+function Splash() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (getSession()) navigate({ to: "/grid" });
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [navigate]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="bg-hero relative mx-auto flex min-h-screen max-w-md flex-col items-center justify-between overflow-hidden px-6 py-14 text-center">
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40">
+        <div className="absolute -top-20 -left-10 h-72 w-72 rounded-full bg-primary blur-3xl" />
+        <div className="absolute bottom-10 right-0 h-72 w-72 rounded-full bg-accent blur-3xl" />
+      </div>
+
+      <header className="relative flex items-center gap-2 text-muted-foreground">
+        <Compass size={18} className="text-primary" />
+        <span className="text-xs uppercase tracking-[0.3em]">since now</span>
+      </header>
+
+      <div className="relative">
+        <h1 className="font-display text-7xl leading-none text-foreground">
+          cr<em className="text-accent">u</em>ise
+        </h1>
+        <p className="mt-4 max-w-xs font-display text-2xl italic text-muted-foreground">
+          a love letter to the people <br /> you almost met.
+        </p>
+      </div>
+
+      <div className="relative w-full space-y-3">
+        <Link
+          to="/signup"
+          className="bg-primary-gradient block w-full rounded-full py-4 font-medium text-primary-foreground shadow-glow transition-transform active:scale-[0.98]"
+        >
+          Create your corkboard
+        </Link>
+        <Link
+          to="/login"
+          className="block w-full rounded-full border border-border py-4 font-medium text-foreground/90 transition-colors hover:bg-secondary"
+        >
+          I already cruise
+        </Link>
+        <p className="pt-2 text-[11px] text-muted-foreground">
+          By continuing you agree to keep things kind.
+        </p>
+      </div>
     </div>
   );
-}
-
-function Index() {
-  return <PlaceholderIndex />;
 }
