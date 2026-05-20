@@ -1,0 +1,103 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AppShell } from "@/components/AppShell";
+import { Avatar } from "@/components/Avatar";
+import { Settings, Edit3, LogOut, Sparkles, MapPin } from "lucide-react";
+import { getSession, logout } from "@/lib/auth-store";
+import { useEffect, useState } from "react";
+
+export const Route = createFileRoute("/profile")({
+  head: () => ({ meta: [{ title: "Your profile — CRUISE" }] }),
+  component: ProfilePage,
+});
+
+function ProfilePage() {
+  const navigate = useNavigate();
+  const [name, setName] = useState("Cruiser");
+  const [phone, setPhone] = useState("");
+
+  useEffect(() => {
+    const s = getSession();
+    if (s) {
+      setName(s.name);
+      setPhone(s.phone);
+    }
+  }, []);
+
+  const onLogout = () => {
+    logout();
+    navigate({ to: "/" });
+  };
+
+  const interests = ["film", "ramen", "vinyl", "late walks", "neon"];
+  const stats = [
+    { label: "Cruised", value: "142" },
+    { label: "Matches", value: "18" },
+    { label: "Pinned", value: "7" },
+  ];
+
+  return (
+    <AppShell>
+      <header className="flex items-center justify-between px-5 pt-6">
+        <h1 className="font-display text-3xl">Me</h1>
+        <div className="flex items-center gap-2">
+          <button className="grid h-10 w-10 place-items-center rounded-full bg-secondary"><Edit3 size={16} /></button>
+          <button className="grid h-10 w-10 place-items-center rounded-full bg-secondary"><Settings size={16} /></button>
+        </div>
+      </header>
+
+      <section className="mx-5 mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a1648] to-[#1a0f30] p-5 shadow-glow ring-1 ring-border">
+        <div className="flex items-center gap-4">
+          <Avatar name={name} hue={290} size={72} />
+          <div>
+            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Member</p>
+            <h2 className="font-display text-3xl leading-none">{name}</h2>
+            <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+              <MapPin size={12} /> Downtown · {phone || "—"}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-3 divide-x divide-border/60 rounded-2xl bg-black/20 py-3 text-center">
+          {stats.map((s) => (
+            <div key={s.label}>
+              <p className="font-display text-2xl">{s.value}</p>
+              <p className="text-[11px] uppercase tracking-widest text-muted-foreground">{s.label}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-accent/15 px-3 py-2.5 text-sm">
+          <Sparkles size={16} className="text-accent" />
+          <span>You're cruising in <strong className="text-accent">Incognito Lite</strong> today.</span>
+        </div>
+      </section>
+
+      <section className="mx-5 mt-5">
+        <h3 className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Interests</h3>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {interests.map((t) => (
+            <span key={t} className="rounded-full bg-secondary px-3 py-1.5 text-sm">
+              {t}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-5 mt-6 divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border">
+        {["Cruise Control", "Who cruised me", "Parlours", "QR login", "Privacy & safety"].map((row) => (
+          <button key={row} className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm active:bg-secondary/60">
+            <span>{row}</span>
+            <span className="text-muted-foreground">›</span>
+          </button>
+        ))}
+      </section>
+
+      <button
+        onClick={onLogout}
+        className="mx-5 mt-6 flex w-[calc(100%-2.5rem)] items-center justify-center gap-2 rounded-full border border-border py-3 text-sm text-muted-foreground active:bg-secondary"
+      >
+        <LogOut size={14} /> Log out
+      </button>
+    </AppShell>
+  );
+}
