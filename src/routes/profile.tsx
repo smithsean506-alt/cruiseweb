@@ -2,8 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Avatar } from "@/components/Avatar";
 import { Settings, Edit3, LogOut, Sparkles, MapPin } from "lucide-react";
-import { getSession, logout } from "@/lib/auth-store";
+import { logout } from "@/lib/auth-store";
 import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/use-session";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [{ title: "Your profile — CRUISE" }] }),
@@ -12,27 +14,33 @@ export const Route = createFileRoute("/profile")({
 
 function ProfilePage() {
   const navigate = useNavigate();
+  const { user } = useSession();
   const [name, setName] = useState("Cruiser");
-  const [phone, setPhone] = useState("");
+  const [hue, setHue] = useState(290);
+  const [bio, setBio] = useState("");
+  const [interests, setInterests] = useState<string[]>([]);
 
   useEffect(() => {
-    const s = getSession();
-    if (s) {
-      setName(s.name);
-      setPhone(s.phone);
-    }
-  }, []);
+    if (!user) return;
+    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle().then(({ data }) => {
+      if (data) {
+        setName(data.name);
+        setHue(data.hue);
+        setBio(data.bio || "");
+        setInterests(data.interests || []);
+      }
+    });
+  }, [user]);
 
-  const onLogout = () => {
-    logout();
+  const onLogout = async () => {
+    await logout();
     navigate({ to: "/" });
   };
 
-  const interests = ["film", "ramen", "vinyl", "late walks", "neon"];
   const stats = [
-    { label: "Cruised", value: "142" },
-    { label: "Matches", value: "18" },
-    { label: "Pinned", value: "7" },
+    { label: "Cruised", value: "—" },
+    { label: "Matches", value: "—" },
+    { label: "Pinned", value: "—" },
   ];
 
   return (
@@ -47,12 +55,12 @@ function ProfilePage() {
 
       <section className="mx-5 mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a1648] to-[#1a0f30] p-5 shadow-glow ring-1 ring-border">
         <div className="flex items-center gap-4">
-          <Avatar name={name} hue={290} size={72} />
+          <Avatar name={name} hue={hue} size={72} />
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Member</p>
             <h2 className="font-display text-3xl leading-none">{name}</h2>
             <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-              <MapPin size={12} /> Downtown · {phone || "—"}
+              <MapPin size={12} /> {user?.email ?? "—"}
             </p>
           </div>
         </div>
@@ -68,17 +76,15 @@ function ProfilePage() {
 
         <div className="mt-4 flex items-center gap-2 rounded-2xl bg-accent/15 px-3 py-2.5 text-sm">
           <Sparkles size={16} className="text-accent" />
-          <span>You're cruising in <strong className="text-accent">Incognito Lite</strong> today.</span>
+          <span>{bio || "Tell people what you're about — add a bio."}</span>
         </div>
       </section>
 
       <section className="mx-5 mt-5">
         <h3 className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Interests</h3>
         <div className="mt-2 flex flex-wrap gap-2">
-          {interests.map((t) => (
-            <span key={t} className="rounded-full bg-secondary px-3 py-1.5 text-sm">
-              {t}
-            </span>
+          {(interests.length ? interests : ["add interests"]).map((t) => (
+            <span key={t} className="rounded-full bg-secondary px-3 py-1.5 text-sm">{t}</span>
           ))}
         </div>
       </section>
