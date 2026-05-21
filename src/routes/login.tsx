@@ -1,32 +1,34 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Phone, Lock, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Mail, Lock, AlertTriangle } from "lucide-react";
 import { login, getAttemptInfo } from "@/lib/auth-store";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({
-    meta: [{ title: "Log in — CRUISE" }, { name: "description", content: "Log in to your CRUISE account." }],
-  }),
+  head: () => ({ meta: [{ title: "Log in — CRUISE" }, { name: "description", content: "Log in to your CRUISE account." }] }),
   component: LoginPage,
 });
 
 function LoginPage() {
   const navigate = useNavigate();
-  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setBusy(true);
     try {
-      login({ phone, password });
+      await login({ email, password });
       navigate({ to: "/grid" });
     } catch (err) {
-      const info = getAttemptInfo(phone);
+      const info = getAttemptInfo(email);
       setAttemptsLeft(info.count ? 5 - info.count : null);
       setError(err instanceof Error ? err.message : "Couldn't log in");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -44,9 +46,9 @@ function LoginPage() {
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         <label className="block rounded-2xl bg-card px-4 py-3 ring-1 ring-border focus-within:ring-2 focus-within:ring-primary">
           <div className="mb-1 flex items-center gap-2 text-[11px] uppercase tracking-widest text-muted-foreground">
-            <Phone size={16} /> Phone
+            <Mail size={16} /> Email
           </div>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 555 010 2030" inputMode="tel" autoComplete="tel" className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@somewhere.com" inputMode="email" autoComplete="email" className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground" />
         </label>
         <label className="block rounded-2xl bg-card px-4 py-3 ring-1 ring-border focus-within:ring-2 focus-within:ring-primary">
           <div className="mb-1 flex items-center gap-2 text-[11px] uppercase tracking-widest text-muted-foreground">
@@ -67,14 +69,11 @@ function LoginPage() {
           </div>
         )}
 
-        <button type="submit" className="bg-primary-gradient w-full rounded-full py-4 font-medium text-primary-foreground shadow-glow active:scale-[0.98]">
-          Log in
+        <button type="submit" disabled={busy} className="bg-primary-gradient w-full rounded-full py-4 font-medium text-primary-foreground shadow-glow active:scale-[0.98] disabled:opacity-60">
+          {busy ? "Logging in…" : "Log in"}
         </button>
         <p className="text-center text-sm text-muted-foreground">
-          New here?{" "}
-          <Link to="/signup" className="font-medium text-accent">
-            Create an account
-          </Link>
+          New here? <Link to="/signup" className="font-medium text-accent">Create an account</Link>
         </p>
       </form>
     </div>

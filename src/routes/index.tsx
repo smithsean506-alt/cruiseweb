@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { getSession } from "@/lib/auth-store";
 import { Compass } from "lucide-react";
+import { useSession } from "@/hooks/use-session";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -15,12 +15,13 @@ export const Route = createFileRoute("/")({
 
 function Splash() {
   const navigate = useNavigate();
+  const { session, loading } = useSession();
   useEffect(() => {
-    const t = setTimeout(() => {
-      if (getSession()) navigate({ to: "/grid" });
-    }, 1200);
-    return () => clearTimeout(t);
-  }, [navigate]);
+    if (!loading && session) {
+      const t = setTimeout(() => navigate({ to: "/grid" }), 600);
+      return () => clearTimeout(t);
+    }
+  }, [loading, session, navigate]);
 
   return (
     <div className="bg-hero relative mx-auto flex min-h-screen max-w-md flex-col items-center justify-between overflow-hidden px-6 py-14 text-center">
