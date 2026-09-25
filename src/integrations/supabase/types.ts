@@ -202,9 +202,11 @@ export type Database = {
           conversation_id: string
           created_at: string
           duration_s: number | null
+          expires_at: string | null
           id: string
           kind: string
           media_url: string | null
+          opened_at: string | null
           read_at: string | null
           sender_id: string
         }
@@ -213,9 +215,11 @@ export type Database = {
           conversation_id: string
           created_at?: string
           duration_s?: number | null
+          expires_at?: string | null
           id?: string
           kind?: string
           media_url?: string | null
+          opened_at?: string | null
           read_at?: string | null
           sender_id: string
         }
@@ -224,9 +228,11 @@ export type Database = {
           conversation_id?: string
           created_at?: string
           duration_s?: number | null
+          expires_at?: string | null
           id?: string
           kind?: string
           media_url?: string | null
+          opened_at?: string | null
           read_at?: string | null
           sender_id?: string
         }
@@ -486,6 +492,7 @@ export type Database = {
           interests: string[]
           last_seen: string
           lat: number | null
+          live_until: string | null
           lng: number | null
           name: string
           online: boolean
@@ -507,6 +514,7 @@ export type Database = {
           interests?: string[]
           last_seen?: string
           lat?: number | null
+          live_until?: string | null
           lng?: number | null
           name?: string
           online?: boolean
@@ -528,6 +536,7 @@ export type Database = {
           interests?: string[]
           last_seen?: string
           lat?: number | null
+          live_until?: string | null
           lng?: number | null
           name?: string
           online?: boolean
@@ -620,6 +629,7 @@ export type Database = {
       }
       is_parlour_member: { Args: { _p: string; _u: string }; Returns: boolean }
       mutual_follow: { Args: { _a: string; _b: string }; Returns: boolean }
+      open_ephemeral_message: { Args: { _id: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

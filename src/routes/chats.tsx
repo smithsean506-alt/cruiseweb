@@ -38,6 +38,7 @@ function ChatsPage() {
   const navigate = useNavigate();
   const { user, loading } = useSession();
   const [rows, setRows] = useState<ChatRow[]>([]);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/login" });
@@ -107,7 +108,7 @@ function ChatsPage() {
             name: prof?.name ?? "Cruiser",
             hue: prof?.hue ?? 290,
             online: prof?.online ?? false,
-            last: last ? (last.kind === "voice" ? "🎙 voice message" : last.body || "—") : "Say hi 👋",
+            last: last ? (last.kind === "ephemeral_photo" ? "Disappearing photo" : last.kind === "voice" ? "Voice message" : last.body || "—") : "Say hi 👋",
             time: last ? formatTime(last.created_at) : "",
             unread,
           } as ChatRow;
@@ -132,15 +133,15 @@ function ChatsPage() {
         <h1 className="font-display text-4xl">Chats</h1>
         <div className="mt-4 flex items-center gap-2 rounded-full bg-card px-4 py-2.5 ring-1 ring-border">
           <Search size={16} className="text-muted-foreground" />
-          <input placeholder="Search conversations" className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search conversations" className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
         </div>
       </header>
 
       {rows.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-muted-foreground">No chats yet — tap someone on the grid to say hi.</p>
+        <p className="px-5 py-10 text-center text-sm text-muted-foreground">No chats yet — find someone nearby and say hi.</p>
       ) : (
         <ul className="mt-3 divide-y divide-border">
-          {rows.map((c) => (
+          {rows.filter(c => c.name.toLowerCase().includes(query.toLowerCase())).map((c) => (
             <li key={c.conversationId}>
               <Link to="/chat/$id" params={{ id: c.otherId }} className="flex items-center gap-3 px-5 py-3 active:bg-secondary/60">
                 <div className="relative">
