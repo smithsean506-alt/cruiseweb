@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790371213285,
+      "tag": "0000_live_spotlight_and_ephemeral_media",
+      "breakpoints": true
+    }
+  ]
+}
