@@ -41,7 +41,7 @@ function SignUpPage() {
       </Link>
 
       <header className="mt-6">
-        <h1 className="font-display text-4xl">Pin yourself to the board.</h1>
+        <h1 className="font-display text-4xl">Come as you are.</h1>
         <p className="mt-2 text-sm text-muted-foreground">Email and a password — that's it.</p>
       </header>
 
@@ -63,11 +63,11 @@ function SignUpPage() {
         )}
 
         <button type="submit" disabled={busy} className="bg-primary-gradient w-full rounded-full py-4 font-medium text-primary-foreground shadow-glow active:scale-[0.98] disabled:opacity-60">
-          {busy ? "Pinning…" : "Continue"}
+          {busy ? "Joining…" : "Continue"}
         </button>
 
         <p className="text-center text-sm text-muted-foreground">
-          Already pinned? <Link to="/login" className="font-medium text-accent">Log in</Link>
+          Already here? <Link to="/login" className="font-medium text-accent">Log in</Link>
         </p>
       </form>
     </div>

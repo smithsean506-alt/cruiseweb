@@ -57,18 +57,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#1a1130" },
+      { name: "theme-color", content: "#0b0910" },
       { title: "CRUISE — find who's nearby" },
-      { name: "description", content: "CRUISE is a social dating app for proximity-first connections. Browse a corkboard of people near you, chat in real time, and meet your daily match." },
+      { name: "description", content: "CRUISE is a social dating app for proximity-first connections. Meet men nearby, chat in real time, and find your next connection." },
       { property: "og:title", content: "CRUISE — find who's nearby" },
-      { property: "og:description", content: "Proximity-first social dating. Browse polaroids of people near you, chat, and match daily." },
+      { property: "og:description", content: "Proximity-first social dating. Discover people nearby, chat, and connect." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300;400;500;600;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
     ],
   }),
@@ -101,9 +101,11 @@ function AuthListener() {
   const router = useRouter();
   const qc = useQueryClient();
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
-      qc.invalidateQueries();
+      if (event !== "SIGNED_OUT") qc.invalidateQueries();
+      else qc.clear();
     });
     return () => subscription.unsubscribe();
   }, [router, qc]);

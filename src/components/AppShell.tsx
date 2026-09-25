@@ -11,11 +11,11 @@ export function AppShell({ children, hideNav = false }: { children: ReactNode; h
     { to: "/profile", icon: User, label: "Me" },
   ];
   return (
-    <div className="relative mx-auto flex min-h-screen max-w-md flex-col bg-background">
-      <main className="flex-1 pb-24">{children}</main>
+    <div className="relative mx-auto flex min-h-dvh w-full flex-col bg-background">
+      <main className="flex-1 pb-24 md:pb-0 md:pt-16">{children}</main>
       {!hideNav && (
-        <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md border-t border-border bg-popover/95 backdrop-blur">
-          <ul className="flex items-center justify-around px-2 py-2">
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-popover/95 backdrop-blur md:bottom-auto md:top-0 md:border-b md:border-t-0">
+          <ul className="mx-auto flex max-w-7xl items-center justify-around px-2 py-2 md:justify-center md:gap-12">
             {items.map(({ to, icon: Icon, label }) => {
               const active = pathname.startsWith(to);
               return (
