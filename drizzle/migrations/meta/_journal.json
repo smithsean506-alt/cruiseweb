@@ -8,6 +8,13 @@
       "when": 1790371213285,
       "tag": "0000_live_spotlight_and_ephemeral_media",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790371229723,
+      "tag": "0001_private_ephemeral_storage_access",
+      "breakpoints": true
     }
   ]
 }
