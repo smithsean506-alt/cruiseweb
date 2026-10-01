@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { askAiJson } from "./ai.server";
 
 export const ETHNICITIES = ["Asian", "Black", "Latino", "Middle Eastern", "Mixed", "Native", "South Asian", "White", "Other"];
 export const BODY_TYPES = ["Slim", "Average", "Toned", "Muscular", "Stocky", "Large"];
@@ -41,7 +40,7 @@ export const getDailyMatches = createServerFn({ method: "POST" })
       pool.forEach(({ c, s }) => scored.set(c.id, { score: s, reason: "Shared vibes nearby" }));
       if (pool.length) {
         try {
-          const out = (await askAiJson(
+          const out = (await (await import("./ai.server")).askAiJson(
             "You are CRUISE's matchmaker for gay, bi and queer men. Rank candidates by compatibility with the user (shared interests and kinks, complementary positions, what they're looking for, age fit). Return JSON {\"matches\":[{\"id\":string,\"score\":0-100,\"reason\":string}]} with at most 100 entries, best first. Reasons: max 12 words, playful, tasteful, no explicit language.",
             JSON.stringify({ user: compact(me ?? {}), candidates: pool.map(x => compact(x.c)) }),
           )) as { matches?: { id: string; score: number; reason: string }[] };
@@ -82,7 +81,7 @@ export const aiParseSearch = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<SearchFilters & { error?: string }> => {
     const empty: SearchFilters = { minAge: null, maxAge: null, ethnicities: [], bodyTypes: [], positions: [], tags: [], onlineOnly: false };
     try {
-      const out = (await askAiJson(
+      const out = (await (await import("./ai.server")).askAiJson(
         `Turn a gay dating search into filters. Allowed ethnicities: ${ETHNICITIES.join(", ")}. Body types: ${BODY_TYPES.join(", ")}. Positions: ${POSITIONS.join(", ")}. Return JSON {"minAge":number|null,"maxAge":number|null,"ethnicities":string[],"bodyTypes":string[],"positions":string[],"tags":string[],"onlineOnly":boolean}. tags = interests, kinks or fetishes mentioned, lowercase single words or short phrases, include close synonyms. Only use allowed values for the enumerated lists.`,
         data.query,
       )) as Partial<SearchFilters>;
