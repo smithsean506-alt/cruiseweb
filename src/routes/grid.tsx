@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Search, SlidersHorizontal, MapPin, X, MessageCircle, UserPlus, Radio, ShieldCheck, Camera, Heart } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Search, SlidersHorizontal, MapPin, X, MessageCircle, UserPlus, Radio, ShieldCheck, Camera, Heart, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
+import { aiParseSearch, ETHNICITIES, BODY_TYPES, POSITIONS, type SearchFilters } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/grid")({
   head: () => ({ meta: [
@@ -18,20 +19,31 @@ export const Route = createFileRoute("/grid")({
   component: GridPage,
 });
 
-type Profile = { id: string; name: string; bio: string | null; vibe: string | null; hue: number; online: boolean; interests: string[]; avatar_url: string | null; live_until: string | null };
+type Profile = { id: string; name: string; bio: string | null; vibe: string | null; hue: number; online: boolean; interests: string[]; kinks: string[]; looking_for: string[]; age: number | null; ethnicity: string | null; body_type: string | null; position: string | null; avatar_url: string | null; live_until: string | null };
+const EMPTY: SearchFilters = { minAge: null, maxAge: null, ethnicities: [], bodyTypes: [], positions: [], tags: [], onlineOnly: false };
+
+function Chips({ label, options, value, onChange }: { label: string; options: string[]; value: string[]; onChange: (v: string[]) => void }) {
+  return <div className="flex flex-wrap items-center gap-1.5 text-sm"><span className="w-16 text-muted-foreground">{label}</span>{options.map(o => <Button key={o} size="sm" variant={value.includes(o) ? "default" : "secondary"} className="h-8 px-2.5" onClick={() => onChange(value.includes(o) ? value.filter(x => x !== o) : [...value, o])}>{o}</Button>)}</div>;
+}
 
 function GridPage() {
   const navigate = useNavigate();
   const { user, loading } = useSession();
+  const parseSearch = useServerFn(aiParseSearch);
   const [people, setPeople] = useState<Profile[]>([]);
   const [selected, setSelected] = useState<Profile | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "online" | "live">("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [f, setF] = useState<SearchFilters>(EMPTY);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiApplied, setAiApplied] = useState(false);
+  const [aiNote, setAiNote] = useState("");
   const [myLiveUntil, setMyLiveUntil] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const [error, setError] = useState("");
   const [following, setFollowing] = useState(false);
+  useEffect(() => { setAiApplied(false); }, [query]);
 
   useEffect(() => { if (!loading && !user) navigate({ to: "/login" }); }, [loading, user, navigate]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -54,7 +66,32 @@ function GridPage() {
   }, [user]);
 
   const live = useMemo(() => people.filter(p => p.live_until && new Date(p.live_until).getTime() > now).sort((a,b) => new Date(a.live_until ?? 0).getTime() - new Date(b.live_until ?? 0).getTime()), [people, now]);
-  const visible = useMemo(() => people.filter(p => (filter === "all" || (filter === "online" ? p.online : live.some(l => l.id === p.id))) && `${p.name} ${p.vibe ?? ""} ${p.interests.join(" ")}`.toLowerCase().includes(query.toLowerCase().trim())), [people, query, filter, live]);
+  const visible = useMemo(() => people.filter(p => {
+    if (filter === "online" && !p.online) return false;
+    if (filter === "live" && !live.some(l => l.id === p.id)) return false;
+    if (f.onlineOnly && !p.online) return false;
+    if (f.minAge && (!p.age || p.age < f.minAge)) return false;
+    if (f.maxAge && (!p.age || p.age > f.maxAge)) return false;
+    if (f.ethnicities.length && !f.ethnicities.includes(p.ethnicity ?? "")) return false;
+    if (f.bodyTypes.length && !f.bodyTypes.includes(p.body_type ?? "")) return false;
+    if (f.positions.length && !f.positions.includes(p.position ?? "")) return false;
+    const hay = `${p.name} ${p.vibe ?? ""} ${p.bio ?? ""} ${p.interests.join(" ")} ${p.kinks.join(" ")} ${p.looking_for.join(" ")}`.toLowerCase();
+    if (f.tags.length && !f.tags.some(t => hay.includes(t))) return false;
+    if (!aiApplied && query.trim() && !hay.includes(query.toLowerCase().trim())) return false;
+    return true;
+  }), [people, query, filter, live, f, aiApplied]);
+  const runAi = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+    setAiBusy(true);
+    try {
+      const r = await parseSearch({ data: { query: query.trim() } });
+      const { error: aiErr, ...filters } = r;
+      setF(filters); setAiApplied(true); setFiltersOpen(true);
+      setAiNote(aiErr ? `AI search unavailable (${aiErr}); matched your words as tags.` : "AI set these filters for you — tweak them below.");
+    } catch { setAiNote("AI search failed. Try the filters instead."); }
+    setAiBusy(false);
+  };
   const myLive = myLiveUntil ? new Date(myLiveUntil).getTime() > now : false;
   const toggleLive = async () => {
     if (!user) return;
@@ -89,8 +126,17 @@ function GridPage() {
         {live.map(p => <Button key={p.id} variant="ghost" onClick={() => openProfile(p)} className="h-auto w-20 shrink-0 snap-start flex-col gap-1.5 p-0 text-left"><span className="relative"><Photo p={p} className="h-16 w-16 rounded-full ring-2 ring-accent"/><span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-success ring-2 ring-background"/></span><span className="w-full truncate text-center text-xs">{p.name}</span></Button>)}
         {live.length === 0 && <p className="py-5 text-sm text-muted-foreground">No one is live right now. Be the first.</p>}
       </div>
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2"><label className="flex min-w-0 items-center gap-2 rounded-md border border-border bg-card px-3"><Search size={17} className="shrink-0 text-muted-foreground"/><input aria-label="Search people" value={query} onChange={e => setQuery(e.target.value)} placeholder="Name, vibe or interest" className="h-11 min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"/></label><Button variant="secondary" size="icon" className="h-11 w-11" onClick={() => setFiltersOpen(!filtersOpen)} aria-label="Filters" title="Filter profiles"><SlidersHorizontal/></Button></div>
-      {filtersOpen && <div className="mt-3 flex gap-2" aria-label="Profile filters">{(["all","online","live"] as const).map(option => <Button key={option} size="sm" variant={filter === option ? "default" : "secondary"} onClick={() => setFilter(option)} className="capitalize">{option}</Button>)}</div>}
+      <form onSubmit={runAi} className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2"><label className="flex min-w-0 items-center gap-2 rounded-md border border-border bg-card px-3"><Search size={17} className="shrink-0 text-muted-foreground"/><input aria-label="Search people" value={query} onChange={e => setQuery(e.target.value)} placeholder="Try: muscular vers 25-35 into leather" className="h-11 min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"/></label><Button type="submit" className="h-11 px-3" disabled={aiBusy || !query.trim()} title="AI search"><Sparkles size={16}/><span className="hidden sm:inline">{aiBusy ? "Thinking…" : "AI search"}</span></Button><Button type="button" variant="secondary" size="icon" className="h-11 w-11" onClick={() => setFiltersOpen(!filtersOpen)} aria-label="Filters" title="Filter profiles"><SlidersHorizontal/></Button></form>
+      {aiNote && <p className="mt-2 text-xs text-muted-foreground">{aiNote}</p>}
+      {filtersOpen && <div className="mt-3 space-y-3 rounded-md border border-border bg-card p-3" aria-label="Profile filters">
+        <div className="flex gap-2">{(["all","online","live"] as const).map(option => <Button key={option} size="sm" variant={filter === option ? "default" : "secondary"} onClick={() => setFilter(option)} className="capitalize">{option}</Button>)}</div>
+        <div className="flex items-center gap-2 text-sm"><span className="w-16 text-muted-foreground">Age</span><input type="number" min={18} max={99} value={f.minAge ?? ""} onChange={e => setF({ ...f, minAge: e.target.value ? +e.target.value : null })} placeholder="18" className="h-9 w-20 rounded-md border border-border bg-background px-2"/><span>–</span><input type="number" min={18} max={99} value={f.maxAge ?? ""} onChange={e => setF({ ...f, maxAge: e.target.value ? +e.target.value : null })} placeholder="99" className="h-9 w-20 rounded-md border border-border bg-background px-2"/></div>
+        <Chips label="Ethnicity" options={ETHNICITIES} value={f.ethnicities} onChange={v => setF({ ...f, ethnicities: v })}/>
+        <Chips label="Body" options={BODY_TYPES} value={f.bodyTypes} onChange={v => setF({ ...f, bodyTypes: v })}/>
+        <Chips label="Position" options={POSITIONS} value={f.positions} onChange={v => setF({ ...f, positions: v })}/>
+        <div className="flex flex-wrap items-center gap-2 text-sm"><span className="w-16 text-muted-foreground">Tags</span>{f.tags.map(t => <Button key={t} size="sm" variant="default" onClick={() => setF({ ...f, tags: f.tags.filter(x => x !== t) })}>{t} <X size={12}/></Button>)}<input placeholder="Add tag or kink, press Enter" onKeyDown={e => { const v = e.currentTarget.value.trim().toLowerCase(); if (e.key === "Enter" && v) { e.preventDefault(); setF({ ...f, tags: [...new Set([...f.tags, v])] }); e.currentTarget.value = ""; } }} className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2"/></div>
+        <Button size="sm" variant="secondary" onClick={() => { setF(EMPTY); setFilter("all"); setAiNote(""); }}>Clear all</Button>
+      </div>}
       <div className="mt-6 flex items-center justify-between"><h2 className="font-display text-2xl uppercase">Explore</h2><span className="text-xs text-muted-foreground">{visible.length} profiles</span></div>
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       <section className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6" aria-label="Nearby profiles">
