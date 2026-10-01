@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_matches: {
+        Row: {
+          action: string | null
+          created_at: string
+          day: string
+          id: string
+          match_user_id: string
+          reason: string | null
+          score: number
+          user_id: string
+        }
+        Insert: {
+          action?: string | null
+          created_at?: string
+          day?: string
+          id?: string
+          match_user_id: string
+          reason?: string | null
+          score?: number
+          user_id: string
+        }
+        Update: {
+          action?: string | null
+          created_at?: string
+          day?: string
+          id?: string
+          match_user_id?: string
+          reason?: string | null
+          score?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       blocks: {
         Row: {
           blocked_id: string
@@ -478,68 +511,89 @@ export type Database = {
       }
       profiles: {
         Row: {
+          age: number | null
           avatar_url: string | null
           bio: string | null
+          body_type: string | null
           cc_enabled: boolean
           cc_end: string | null
           cc_radius_m: number
           cc_start: string | null
           created_at: string
+          ethnicity: string | null
           handle: string | null
+          height_cm: number | null
           hue: number
           id: string
           incognito: boolean
           interests: string[]
+          kinks: string[]
           last_seen: string
           lat: number | null
           live_until: string | null
           lng: number | null
+          looking_for: string[]
           name: string
           online: boolean
+          position: string | null
           updated_at: string
           vibe: string | null
         }
         Insert: {
+          age?: number | null
           avatar_url?: string | null
           bio?: string | null
+          body_type?: string | null
           cc_enabled?: boolean
           cc_end?: string | null
           cc_radius_m?: number
           cc_start?: string | null
           created_at?: string
+          ethnicity?: string | null
           handle?: string | null
+          height_cm?: number | null
           hue?: number
           id: string
           incognito?: boolean
           interests?: string[]
+          kinks?: string[]
           last_seen?: string
           lat?: number | null
           live_until?: string | null
           lng?: number | null
+          looking_for?: string[]
           name?: string
           online?: boolean
+          position?: string | null
           updated_at?: string
           vibe?: string | null
         }
         Update: {
+          age?: number | null
           avatar_url?: string | null
           bio?: string | null
+          body_type?: string | null
           cc_enabled?: boolean
           cc_end?: string | null
           cc_radius_m?: number
           cc_start?: string | null
           created_at?: string
+          ethnicity?: string | null
           handle?: string | null
+          height_cm?: number | null
           hue?: number
           id?: string
           incognito?: boolean
           interests?: string[]
+          kinks?: string[]
           last_seen?: string
           lat?: number | null
           live_until?: string | null
           lng?: number | null
+          looking_for?: string[]
           name?: string
           online?: boolean
+          position?: string | null
           updated_at?: string
           vibe?: string | null
         }
