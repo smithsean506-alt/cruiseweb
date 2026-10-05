@@ -6,6 +6,7 @@ import { logout } from "@/lib/auth-store";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
+import { AboutMeEditor } from "@/components/AboutMeEditor";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [{ title: "Your profile — CRUISE" }] }),
@@ -88,6 +89,8 @@ function ProfilePage() {
           ))}
         </div>
       </section>
+
+      {user && <AboutMeEditor userId={user.id} />}
 
       <section className="mx-5 mt-6 divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border">
         {["Cruise Control", "Who cruised me", "Parlours", "QR login", "Privacy & safety"].map((row) => (
