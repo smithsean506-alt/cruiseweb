@@ -17,7 +17,6 @@ export async function askAiJson(system: string, user: string): Promise<unknown> 
       store: false,
       reasoning: { effort: "low", summary: "auto" },
       include: ["reasoning.encrypted_content"],
-      text: { format: { type: "json_object" } },
     }),
   });
   if (!res.ok || !res.body) {
