@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatsRouteImport } from './routes/chats'
+import { Route as CreateRouteImport } from './routes/create'
+import { Route as FeedRouteImport } from './routes/feed'
 import { Route as GridRouteImport } from './routes/grid'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MatchRouteImport } from './routes/match'
@@ -18,6 +20,8 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ChatIdRouteImport } from './routes/chat.$id'
+import { Route as PostIdRouteImport } from './routes/post.$id'
+import { Route as UIdRouteImport } from './routes/u.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -27,6 +31,16 @@ const IndexRoute = IndexRouteImport.update({
 const ChatsRoute = ChatsRouteImport.update({
   id: '/chats',
   path: '/chats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateRoute = CreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedRoute = FeedRouteImport.update({
+  id: '/feed',
+  path: '/feed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GridRoute = GridRouteImport.update({
@@ -64,10 +78,22 @@ const ChatIdRoute = ChatIdRouteImport.update({
   path: '/chat/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PostIdRoute = PostIdRouteImport.update({
+  id: '/post/$id',
+  path: '/post/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UIdRoute = UIdRouteImport.update({
+  id: '/u/$id',
+  path: '/u/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chats': typeof ChatsRoute
+  '/create': typeof CreateRoute
+  '/feed': typeof FeedRoute
   '/grid': typeof GridRoute
   '/login': typeof LoginRoute
   '/match': typeof MatchRoute
@@ -75,10 +101,14 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/chat/$id': typeof ChatIdRoute
+  '/post/$id': typeof PostIdRoute
+  '/u/$id': typeof UIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/chats': typeof ChatsRoute
+  '/create': typeof CreateRoute
+  '/feed': typeof FeedRoute
   '/grid': typeof GridRoute
   '/login': typeof LoginRoute
   '/match': typeof MatchRoute
@@ -86,11 +116,15 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/chat/$id': typeof ChatIdRoute
+  '/post/$id': typeof PostIdRoute
+  '/u/$id': typeof UIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/chats': typeof ChatsRoute
+  '/create': typeof CreateRoute
+  '/feed': typeof FeedRoute
   '/grid': typeof GridRoute
   '/login': typeof LoginRoute
   '/match': typeof MatchRoute
@@ -98,12 +132,16 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/chat/$id': typeof ChatIdRoute
+  '/post/$id': typeof PostIdRoute
+  '/u/$id': typeof UIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/chats'
+    | '/create'
+    | '/feed'
     | '/grid'
     | '/login'
     | '/match'
@@ -111,10 +149,14 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/chat/$id'
+    | '/post/$id'
+    | '/u/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/chats'
+    | '/create'
+    | '/feed'
     | '/grid'
     | '/login'
     | '/match'
@@ -122,10 +164,14 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/chat/$id'
+    | '/post/$id'
+    | '/u/$id'
   id:
     | '__root__'
     | '/'
     | '/chats'
+    | '/create'
+    | '/feed'
     | '/grid'
     | '/login'
     | '/match'
@@ -133,11 +179,15 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/chat/$id'
+    | '/post/$id'
+    | '/u/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChatsRoute: typeof ChatsRoute
+  CreateRoute: typeof CreateRoute
+  FeedRoute: typeof FeedRoute
   GridRoute: typeof GridRoute
   LoginRoute: typeof LoginRoute
   MatchRoute: typeof MatchRoute
@@ -145,6 +195,8 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ChatIdRoute: typeof ChatIdRoute
+  PostIdRoute: typeof PostIdRoute
+  UIdRoute: typeof UIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -161,6 +213,20 @@ declare module '@tanstack/react-router' {
       path: '/chats'
       fullPath: '/chats'
       preLoaderRoute: typeof ChatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create': {
+      id: '/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed': {
+      id: '/feed'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof FeedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grid': {
@@ -212,12 +278,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChatIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/post/$id': {
+      id: '/post/$id'
+      path: '/post/$id'
+      fullPath: '/post/$id'
+      preLoaderRoute: typeof PostIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/u/$id': {
+      id: '/u/$id'
+      path: '/u/$id'
+      fullPath: '/u/$id'
+      preLoaderRoute: typeof UIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatsRoute: ChatsRoute,
+  CreateRoute: CreateRoute,
+  FeedRoute: FeedRoute,
   GridRoute: GridRoute,
   LoginRoute: LoginRoute,
   MatchRoute: MatchRoute,
@@ -225,6 +307,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ChatIdRoute: ChatIdRoute,
+  PostIdRoute: PostIdRoute,
+  UIdRoute: UIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
