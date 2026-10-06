@@ -12,14 +12,22 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatsRouteImport } from './routes/chats'
 import { Route as CreateRouteImport } from './routes/create'
+import { Route as CruiseControlRouteImport } from './routes/cruise-control'
+import { Route as EditProfileRouteImport } from './routes/edit-profile'
 import { Route as FeedRouteImport } from './routes/feed'
 import { Route as GridRouteImport } from './routes/grid'
+import { Route as IncognitoRouteImport } from './routes/incognito'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MatchRouteImport } from './routes/match'
+import { Route as ParloursRouteImport } from './routes/parlours'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as QrRouteImport } from './routes/qr'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as VisitorsRouteImport } from './routes/visitors'
 import { Route as ChatIdRouteImport } from './routes/chat.$id'
+import { Route as ParlourIdRouteImport } from './routes/parlour.$id'
 import { Route as PostIdRouteImport } from './routes/post.$id'
 import { Route as UIdRouteImport } from './routes/u.$id'
 
@@ -38,6 +46,16 @@ const CreateRoute = CreateRouteImport.update({
   path: '/create',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CruiseControlRoute = CruiseControlRouteImport.update({
+  id: '/cruise-control',
+  path: '/cruise-control',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditProfileRoute = EditProfileRouteImport.update({
+  id: '/edit-profile',
+  path: '/edit-profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
@@ -46,6 +64,11 @@ const FeedRoute = FeedRouteImport.update({
 const GridRoute = GridRouteImport.update({
   id: '/grid',
   path: '/grid',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IncognitoRoute = IncognitoRouteImport.update({
+  id: '/incognito',
+  path: '/incognito',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -58,9 +81,24 @@ const MatchRoute = MatchRouteImport.update({
   path: '/match',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ParloursRoute = ParloursRouteImport.update({
+  id: '/parlours',
+  path: '/parlours',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QrRoute = QrRouteImport.update({
+  id: '/qr',
+  path: '/qr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -73,9 +111,19 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VisitorsRoute = VisitorsRouteImport.update({
+  id: '/visitors',
+  path: '/visitors',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChatIdRoute = ChatIdRouteImport.update({
   id: '/chat/$id',
   path: '/chat/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParlourIdRoute = ParlourIdRouteImport.update({
+  id: '/parlour/$id',
+  path: '/parlour/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PostIdRoute = PostIdRouteImport.update({
@@ -93,14 +141,22 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chats': typeof ChatsRoute
   '/create': typeof CreateRoute
+  '/cruise-control': typeof CruiseControlRoute
+  '/edit-profile': typeof EditProfileRoute
   '/feed': typeof FeedRoute
   '/grid': typeof GridRoute
+  '/incognito': typeof IncognitoRoute
   '/login': typeof LoginRoute
   '/match': typeof MatchRoute
+  '/parlours': typeof ParloursRoute
   '/profile': typeof ProfileRoute
+  '/qr': typeof QrRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/visitors': typeof VisitorsRoute
   '/chat/$id': typeof ChatIdRoute
+  '/parlour/$id': typeof ParlourIdRoute
   '/post/$id': typeof PostIdRoute
   '/u/$id': typeof UIdRoute
 }
@@ -108,14 +164,22 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/chats': typeof ChatsRoute
   '/create': typeof CreateRoute
+  '/cruise-control': typeof CruiseControlRoute
+  '/edit-profile': typeof EditProfileRoute
   '/feed': typeof FeedRoute
   '/grid': typeof GridRoute
+  '/incognito': typeof IncognitoRoute
   '/login': typeof LoginRoute
   '/match': typeof MatchRoute
+  '/parlours': typeof ParloursRoute
   '/profile': typeof ProfileRoute
+  '/qr': typeof QrRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/visitors': typeof VisitorsRoute
   '/chat/$id': typeof ChatIdRoute
+  '/parlour/$id': typeof ParlourIdRoute
   '/post/$id': typeof PostIdRoute
   '/u/$id': typeof UIdRoute
 }
@@ -124,14 +188,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/chats': typeof ChatsRoute
   '/create': typeof CreateRoute
+  '/cruise-control': typeof CruiseControlRoute
+  '/edit-profile': typeof EditProfileRoute
   '/feed': typeof FeedRoute
   '/grid': typeof GridRoute
+  '/incognito': typeof IncognitoRoute
   '/login': typeof LoginRoute
   '/match': typeof MatchRoute
+  '/parlours': typeof ParloursRoute
   '/profile': typeof ProfileRoute
+  '/qr': typeof QrRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/visitors': typeof VisitorsRoute
   '/chat/$id': typeof ChatIdRoute
+  '/parlour/$id': typeof ParlourIdRoute
   '/post/$id': typeof PostIdRoute
   '/u/$id': typeof UIdRoute
 }
@@ -141,14 +213,22 @@ export interface FileRouteTypes {
     | '/'
     | '/chats'
     | '/create'
+    | '/cruise-control'
+    | '/edit-profile'
     | '/feed'
     | '/grid'
+    | '/incognito'
     | '/login'
     | '/match'
+    | '/parlours'
     | '/profile'
+    | '/qr'
+    | '/settings'
     | '/signup'
     | '/sitemap.xml'
+    | '/visitors'
     | '/chat/$id'
+    | '/parlour/$id'
     | '/post/$id'
     | '/u/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -156,14 +236,22 @@ export interface FileRouteTypes {
     | '/'
     | '/chats'
     | '/create'
+    | '/cruise-control'
+    | '/edit-profile'
     | '/feed'
     | '/grid'
+    | '/incognito'
     | '/login'
     | '/match'
+    | '/parlours'
     | '/profile'
+    | '/qr'
+    | '/settings'
     | '/signup'
     | '/sitemap.xml'
+    | '/visitors'
     | '/chat/$id'
+    | '/parlour/$id'
     | '/post/$id'
     | '/u/$id'
   id:
@@ -171,14 +259,22 @@ export interface FileRouteTypes {
     | '/'
     | '/chats'
     | '/create'
+    | '/cruise-control'
+    | '/edit-profile'
     | '/feed'
     | '/grid'
+    | '/incognito'
     | '/login'
     | '/match'
+    | '/parlours'
     | '/profile'
+    | '/qr'
+    | '/settings'
     | '/signup'
     | '/sitemap.xml'
+    | '/visitors'
     | '/chat/$id'
+    | '/parlour/$id'
     | '/post/$id'
     | '/u/$id'
   fileRoutesById: FileRoutesById
@@ -187,14 +283,22 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChatsRoute: typeof ChatsRoute
   CreateRoute: typeof CreateRoute
+  CruiseControlRoute: typeof CruiseControlRoute
+  EditProfileRoute: typeof EditProfileRoute
   FeedRoute: typeof FeedRoute
   GridRoute: typeof GridRoute
+  IncognitoRoute: typeof IncognitoRoute
   LoginRoute: typeof LoginRoute
   MatchRoute: typeof MatchRoute
+  ParloursRoute: typeof ParloursRoute
   ProfileRoute: typeof ProfileRoute
+  QrRoute: typeof QrRoute
+  SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  VisitorsRoute: typeof VisitorsRoute
   ChatIdRoute: typeof ChatIdRoute
+  ParlourIdRoute: typeof ParlourIdRoute
   PostIdRoute: typeof PostIdRoute
   UIdRoute: typeof UIdRoute
 }
@@ -222,6 +326,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cruise-control': {
+      id: '/cruise-control'
+      path: '/cruise-control'
+      fullPath: '/cruise-control'
+      preLoaderRoute: typeof CruiseControlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/edit-profile': {
+      id: '/edit-profile'
+      path: '/edit-profile'
+      fullPath: '/edit-profile'
+      preLoaderRoute: typeof EditProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feed': {
       id: '/feed'
       path: '/feed'
@@ -234,6 +352,13 @@ declare module '@tanstack/react-router' {
       path: '/grid'
       fullPath: '/grid'
       preLoaderRoute: typeof GridRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/incognito': {
+      id: '/incognito'
+      path: '/incognito'
+      fullPath: '/incognito'
+      preLoaderRoute: typeof IncognitoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -250,11 +375,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MatchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/parlours': {
+      id: '/parlours'
+      path: '/parlours'
+      fullPath: '/parlours'
+      preLoaderRoute: typeof ParloursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qr': {
+      id: '/qr'
+      path: '/qr'
+      fullPath: '/qr'
+      preLoaderRoute: typeof QrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -271,11 +417,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/visitors': {
+      id: '/visitors'
+      path: '/visitors'
+      fullPath: '/visitors'
+      preLoaderRoute: typeof VisitorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chat/$id': {
       id: '/chat/$id'
       path: '/chat/$id'
       fullPath: '/chat/$id'
       preLoaderRoute: typeof ChatIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parlour/$id': {
+      id: '/parlour/$id'
+      path: '/parlour/$id'
+      fullPath: '/parlour/$id'
+      preLoaderRoute: typeof ParlourIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/post/$id': {
@@ -299,14 +459,22 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatsRoute: ChatsRoute,
   CreateRoute: CreateRoute,
+  CruiseControlRoute: CruiseControlRoute,
+  EditProfileRoute: EditProfileRoute,
   FeedRoute: FeedRoute,
   GridRoute: GridRoute,
+  IncognitoRoute: IncognitoRoute,
   LoginRoute: LoginRoute,
   MatchRoute: MatchRoute,
+  ParloursRoute: ParloursRoute,
   ProfileRoute: ProfileRoute,
+  QrRoute: QrRoute,
+  SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  VisitorsRoute: VisitorsRoute,
   ChatIdRoute: ChatIdRoute,
+  ParlourIdRoute: ParlourIdRoute,
   PostIdRoute: PostIdRoute,
   UIdRoute: UIdRoute,
 }
