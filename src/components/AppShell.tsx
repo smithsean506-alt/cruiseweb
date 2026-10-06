@@ -1,15 +1,16 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Compass, MessageCircle, Heart, User } from "lucide-react";
+import { Compass, MessageCircle, Heart, User, Newspaper } from "lucide-react";
 import type { ReactNode } from "react";
 
 export function AppShell({ children, hideNav = false }: { children: ReactNode; hideNav?: boolean }) {
   const { pathname } = useLocation();
   const items = [
     { to: "/grid", icon: Compass, label: "Cruise" },
+    { to: "/feed", icon: Newspaper, label: "Feed" },
     { to: "/chats", icon: MessageCircle, label: "Chats" },
     { to: "/match", icon: Heart, label: "Match" },
     { to: "/profile", icon: User, label: "Me" },
-  ];
+  ] as const;
   return (
     <div className="relative mx-auto flex min-h-dvh w-full flex-col bg-background">
       <main className="flex-1 pb-24 md:pb-0 md:pt-16">{children}</main>
@@ -20,18 +21,9 @@ export function AppShell({ children, hideNav = false }: { children: ReactNode; h
               const active = pathname.startsWith(to);
               return (
                 <li key={to}>
-                  <Link
-                    to={to}
-                    className="flex flex-col items-center gap-1 px-3 py-1.5 text-[11px]"
-                  >
-                    <Icon
-                      size={22}
-                      className={active ? "text-primary" : "text-muted-foreground"}
-                      strokeWidth={active ? 2.4 : 1.8}
-                    />
-                    <span className={active ? "font-semibold text-foreground" : "text-muted-foreground"}>
-                      {label}
-                    </span>
+                  <Link to={to} className="flex flex-col items-center gap-1 px-3 py-1.5 text-[11px]">
+                    <Icon size={22} className={active ? "text-primary" : "text-muted-foreground"} strokeWidth={active ? 2.4 : 1.8} />
+                    <span className={active ? "font-semibold text-foreground" : "text-muted-foreground"}>{label}</span>
                   </Link>
                 </li>
               );
