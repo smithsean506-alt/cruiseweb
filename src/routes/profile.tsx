@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Avatar } from "@/components/Avatar";
 import { Settings, Edit3, LogOut, Sparkles, MapPin } from "lucide-react";
@@ -49,8 +49,8 @@ function ProfilePage() {
       <header className="flex items-center justify-between px-5 pt-6">
         <h1 className="font-display text-3xl">Me</h1>
         <div className="flex items-center gap-2">
-          <button className="grid h-10 w-10 place-items-center rounded-full bg-secondary"><Edit3 size={16} /></button>
-          <button className="grid h-10 w-10 place-items-center rounded-full bg-secondary"><Settings size={16} /></button>
+          <Link to="/edit-profile" aria-label="Edit profile" className="grid h-10 w-10 place-items-center rounded-full bg-secondary"><Edit3 size={16} /></Link>
+          <Link to="/settings" aria-label="Settings" className="grid h-10 w-10 place-items-center rounded-full bg-secondary"><Settings size={16} /></Link>
         </div>
       </header>
 
@@ -93,11 +93,14 @@ function ProfilePage() {
       {user && <AboutMeEditor userId={user.id} />}
 
       <section className="mx-5 mt-6 divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border">
-        {["Cruise Control", "Who cruised me", "Parlours", "QR login", "Privacy & safety"].map((row) => (
-          <button key={row} className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm active:bg-secondary/60">
+        {([
+          ["/cruise-control", "Cruise Control"], ["/visitors", "Who cruised me"], ["/parlours", "Parlours"],
+          ["/incognito", "Incognito mode"], ["/qr", "QR login"], ["/settings", "Privacy & safety"],
+        ] as const).map(([to, row]) => (
+          <Link key={to} to={to} className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm active:bg-secondary/60">
             <span>{row}</span>
             <span className="text-muted-foreground">›</span>
-          </button>
+          </Link>
         ))}
       </section>
 
