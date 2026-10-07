@@ -18,6 +18,7 @@ interface Msg {
   kind: string;
   created_at: string;
   read_at: string | null;
+  media_url?: string | null;
 }
 interface OtherProfile { id: string; name: string; hue: number; online: boolean }
 
@@ -264,7 +265,9 @@ function Bubble({ m, mine }: { m: Msg; mine: boolean }) {
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${mine ? "bg-primary-gradient rounded-br-sm text-primary-foreground" : "rounded-bl-sm bg-card text-foreground"}`}>
-        <p>{m.body}</p>
+        {m.kind === "image" && m.media_url ? <a href={m.media_url} target="_blank" rel="noreferrer"><img src={m.media_url} alt="Photo" className="max-h-64 rounded-lg" /></a>
+          : m.kind === "voice" && m.media_url ? <audio controls src={m.media_url} className="h-10 max-w-[220px]" />
+          : <p>{m.body}</p>}
         <div className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${mine ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
           <span>{formatTime(m.created_at)}</span>
           {mine && <CheckCheck size={12} className={m.read_at ? "text-accent" : ""} />}
