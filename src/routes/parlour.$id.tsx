@@ -42,7 +42,7 @@ function ParlourChat() {
   const send = async () => {
     if (!user || !text.trim()) return;
     const body = text.trim(); setText("");
-    await supabase.from("parlour_messages").insert({ parlour_id: id, sender_id: user.id, body });
+    await supabase.from("parlour_messages").insert({ parlour_id: id, sender_id: user.id, body }); load();
   };
   const pin = async (mid: string) => { await supabase.from("parlours").update({ pinned_message_id: mid }).eq("id", id); };
   const leave = async () => { if (!user) return; await supabase.from("parlour_members").delete().eq("parlour_id", id).eq("user_id", user.id); navigate({ to: "/parlours" }); };

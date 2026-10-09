@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Mic, Send, Smile, Plus, CheckCheck, Phone } from "lucide-react";
+import { ArrowLeft, Mic, Send, Smile, Plus, CheckCheck, User, Square } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
@@ -18,6 +18,7 @@ interface Msg {
   kind: string;
   created_at: string;
   read_at: string | null;
+  media_url?: string | null;
 }
 interface OtherProfile { id: string; name: string; hue: number; online: boolean }
 
@@ -150,6 +151,30 @@ function ChatView() {
     typingChannelRef.current?.track({ typing: false });
   };
 
+  const [showEmoji, setShowEmoji] = useState(true);
+  const [recording, setRecording] = useState(false);
+  const recRef = useRef<MediaRecorder | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const uploadAndSend = async (bucket: string, blob: Blob, ext: string, kind: string, body: string, duration?: number) => {
+    if (!convId || !user) return;
+    const path = `${user.id}/${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from(bucket).upload(path, blob);
+    if (error) return alert(error.message);
+    const media_url = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+    await supabase.from("messages").insert({ conversation_id: convId, sender_id: user.id, body, kind, media_url, duration_s: duration });
+  };
+  const toggleRecord = async () => {
+    if (recording) { recRef.current?.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream); const chunks: Blob[] = []; const start = Date.now();
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); setRecording(false);
+        uploadAndSend("voice", new Blob(chunks, { type: "audio/webm" }), "webm", "voice", "Voice note", Math.round((Date.now() - start) / 1000)); };
+      rec.start(); recRef.current = rec; setRecording(true);
+    } catch { alert("Microphone permission is needed for voice notes."); }
+  };
+
   const personName = other?.name ?? "…";
   const personHue = other?.hue ?? 290;
   const sortedMessages = useMemo(() => messages, [messages]);
@@ -167,7 +192,7 @@ function ChatView() {
             {theyTyping ? <span className="italic text-accent">typing…</span> : other?.online ? "online now" : "active recently"}
           </p>
         </div>
-        <button className="grid h-9 w-9 place-items-center rounded-full bg-secondary"><Phone size={16} /></button>
+        <Link to="/u/$id" params={{ id: otherId }} aria-label="View profile" className="grid h-9 w-9 place-items-center rounded-full bg-secondary"><User size={16} /></Link>
       </header>
 
       <div ref={scrollRef} className="scrollbar-hide flex-1 space-y-2.5 overflow-y-auto px-4 py-4">
@@ -178,14 +203,15 @@ function ChatView() {
         )}
       </div>
 
-      <div className="scrollbar-hide flex gap-2 overflow-x-auto px-4 py-2">
+      {showEmoji && <div className="scrollbar-hide flex gap-2 overflow-x-auto px-4 py-2">
         {["💜", "😘", "🥹", "🔥", "👀", "💌", "🌙"].map((s) => (
           <button key={s} onClick={() => send(s, "sticker")} className="shrink-0 rounded-full bg-secondary px-3 py-1.5 text-lg active:scale-95">{s}</button>
         ))}
-      </div>
+      </div>}
 
       <div className="flex items-end gap-2 border-t border-border bg-popover px-3 py-3 pb-5">
-        <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary"><Plus size={18} /></button>
+        <button onClick={() => fileRef.current?.click()} aria-label="Send photo" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary"><Plus size={18} /></button>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadAndSend("posts", f, f.name.split(".").pop() || "jpg", "image", "Photo"); e.target.value = ""; }} />
         <div className="flex flex-1 items-center gap-2 rounded-3xl bg-card px-3 py-2 ring-1 ring-border focus-within:ring-2 focus-within:ring-primary">
           <input
             value={draft}
@@ -194,12 +220,12 @@ function ChatView() {
             placeholder="Write something soft…"
             className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
-          <button className="text-muted-foreground"><Smile size={18} /></button>
+          <button onClick={() => setShowEmoji(!showEmoji)} aria-label="Stickers" className={showEmoji ? "text-primary" : "text-muted-foreground"}><Smile size={18} /></button>
         </div>
         {draft.trim() ? (
           <button onClick={() => send(draft)} className="bg-primary-gradient grid h-10 w-10 shrink-0 place-items-center rounded-full text-primary-foreground shadow-glow"><Send size={16} /></button>
         ) : (
-          <button className="bg-primary-gradient grid h-10 w-10 shrink-0 place-items-center rounded-full text-primary-foreground shadow-glow"><Mic size={18} /></button>
+          <button onClick={toggleRecord} aria-label={recording ? "Stop recording" : "Record voice note"} className={`bg-primary-gradient grid h-10 w-10 shrink-0 place-items-center rounded-full text-primary-foreground shadow-glow ${recording ? "animate-pulse" : ""}`}>{recording ? <Square size={16} /> : <Mic size={18} />}</button>
         )}
       </div>
     </div>
@@ -222,7 +248,9 @@ function Bubble({ m, mine }: { m: Msg; mine: boolean }) {
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${mine ? "bg-primary-gradient rounded-br-sm text-primary-foreground" : "rounded-bl-sm bg-card text-foreground"}`}>
-        <p>{m.body}</p>
+        {m.kind === "image" && m.media_url ? <img src={m.media_url} alt="Photo" className="max-h-64 rounded-lg" />
+          : m.kind === "voice" && m.media_url ? <audio controls src={m.media_url} className="max-w-[220px]" />
+          : <p>{m.body}</p>}
         <div className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${mine ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
           <span>{formatTime(m.created_at)}</span>
           {mine && <CheckCheck size={12} className={m.read_at ? "text-accent" : ""} />}
