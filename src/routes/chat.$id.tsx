@@ -20,7 +20,7 @@ interface Msg {
   read_at: string | null;
   media_url?: string | null;
 }
-interface OtherProfile { id: string; name: string; hue: number; online: boolean }
+interface OtherProfile { id: string; name: string; hue: number; online: boolean; avatar_url: string | null }
 
 async function findOrCreateDm(meId: string, otherId: string): Promise<string> {
   const { data: mine } = await supabase
@@ -69,7 +69,7 @@ function ChatView() {
     let cancelled = false;
     (async () => {
       const [{ data: prof }, cid] = await Promise.all([
-        supabase.from("profiles").select("id,name,hue,online").eq("id", otherId).maybeSingle(),
+        supabase.from("profiles").select("id,name,hue,online,avatar_url").eq("id", otherId).maybeSingle(),
         findOrCreateDm(user.id, otherId),
       ]);
       if (cancelled) return;
@@ -185,7 +185,7 @@ function ChatView() {
         <Link to="/chats" className="grid h-9 w-9 place-items-center rounded-full text-foreground active:bg-secondary">
           <ArrowLeft size={18} />
         </Link>
-        <Avatar name={personName} hue={personHue} size={40} />
+        <Avatar src={other?.avatar_url} name={personName} hue={personHue} size={40} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-lg leading-none">{personName}</p>
           <p className="text-[11px] text-muted-foreground">

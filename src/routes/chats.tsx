@@ -85,7 +85,7 @@ function ChatsPage() {
       // 5. profiles for the other users
       const otherIds = Array.from(otherByConv.values());
       const { data: profiles } = otherIds.length
-        ? await supabase.from("profiles").select("id,name,hue,online").in("id", otherIds)
+        ? await supabase.from("profiles").select("id,name,hue,online,avatar_url").in("id", otherIds)
         : { data: [] as { id: string; name: string; hue: number; online: boolean }[] };
       const profById = new Map(profiles?.map((p) => [p.id, p]) ?? []);
 
