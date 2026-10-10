@@ -22,30 +22,11 @@ interface Msg {
 }
 interface OtherProfile { id: string; name: string; hue: number; online: boolean; avatar_url: string | null }
 
-async function findOrCreateDm(meId: string, otherId: string): Promise<string> {
-  const { data: mine } = await supabase
-    .from("conversation_members")
-    .select("conversation_id")
-    .eq("user_id", meId);
-  const ids = (mine || []).map((m) => m.conversation_id);
-  if (ids.length) {
-    const { data: shared } = await supabase
-      .from("conversation_members")
-      .select("conversation_id")
-      .eq("user_id", otherId)
-      .in("conversation_id", ids);
-    if (shared && shared.length) return shared[0].conversation_id;
-  }
-  // Generate the id client-side: the creator can't read the row back until they're a member.
-  const convId = crypto.randomUUID();
-  const { error } = await supabase.from("conversations").insert({ id: convId, kind: "dm", created_by: meId });
-  if (error) throw new Error(error.message);
-  // Add self first so the creator check on the second insert can see the conversation.
-  const r1 = await supabase.from("conversation_members").insert({ conversation_id: convId, user_id: meId });
-  if (r1.error) throw new Error(r1.error.message);
-  const r2 = await supabase.from("conversation_members").insert({ conversation_id: convId, user_id: otherId });
-  if (r2.error) throw new Error(r2.error.message);
-  return convId;
+async function findOrCreateDm(_meId: string, otherId: string): Promise<string> {
+  // Server-side, locked: both people opening the chat at once get the same conversation.
+  const { data, error } = await supabase.rpc("get_or_create_dm", { _other: otherId });
+  if (error || !data) throw new Error(error?.message || "Could not start chat");
+  return data as string;
 }
 
 function ChatView() {

@@ -672,6 +672,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_or_create_dm: { Args: { _other: string }; Returns: string }
       is_blocked: { Args: { _a: string; _b: string }; Returns: boolean }
       is_conversation_member: {
         Args: { _conv: string; _user: string }
