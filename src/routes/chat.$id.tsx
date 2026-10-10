@@ -36,17 +36,16 @@ async function findOrCreateDm(meId: string, otherId: string): Promise<string> {
       .in("conversation_id", ids);
     if (shared && shared.length) return shared[0].conversation_id;
   }
-  const { data: conv, error } = await supabase
-    .from("conversations")
-    .insert({ kind: "dm", created_by: meId })
-    .select("id")
-    .single();
-  if (error || !conv) throw new Error(error?.message || "Could not start chat");
-  await supabase.from("conversation_members").insert([
-    { conversation_id: conv.id, user_id: meId },
-    { conversation_id: conv.id, user_id: otherId },
-  ]);
-  return conv.id;
+  // Generate the id client-side: the creator can't read the row back until they're a member.
+  const convId = crypto.randomUUID();
+  const { error } = await supabase.from("conversations").insert({ id: convId, kind: "dm", created_by: meId });
+  if (error) throw new Error(error.message);
+  // Add self first so the creator check on the second insert can see the conversation.
+  const r1 = await supabase.from("conversation_members").insert({ conversation_id: convId, user_id: meId });
+  if (r1.error) throw new Error(r1.error.message);
+  const r2 = await supabase.from("conversation_members").insert({ conversation_id: convId, user_id: otherId });
+  if (r2.error) throw new Error(r2.error.message);
+  return convId;
 }
 
 function ChatView() {
