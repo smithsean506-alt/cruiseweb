@@ -50,6 +50,13 @@
       "when": 1791611032419,
       "tag": "0006_get_or_create_dm",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791611223895,
+      "tag": "0007_messages_kind_image",
+      "breakpoints": true
     }
   ]
 }
