@@ -18,9 +18,9 @@ export const Route = createFileRoute("/feed")({
 });
 
 export interface PostRow { id: string; author_id: string; kind: string; image_url: string | null; caption: string; created_at: string; expires_at: string | null;
-  author: { name: string; hue: number } | null; likes: { user_id: string }[]; comments: { id: string }[] }
+  author: { name: string; hue: number; avatar_url?: string | null } | null; likes: { user_id: string }[]; comments: { id: string }[] }
 
-export const POST_SELECT = "*, author:profiles!posts_author_id_fkey(name,hue), likes:post_likes(user_id), comments:post_comments(id)";
+export const POST_SELECT = "*, author:profiles!posts_author_id_fkey(name,hue,avatar_url), likes:post_likes(user_id), comments:post_comments(id)";
 
 export async function toggleLike(post: PostRow, me: string) {
   const liked = post.likes.some((l) => l.user_id === me);
@@ -60,7 +60,7 @@ function Feed() {
           <div className="scrollbar-hide mt-4 flex gap-3 overflow-x-auto pb-2">
             {stories.map((s) => (
               <Link key={s.id} to="/post/$id" params={{ id: s.id }} className="flex w-16 shrink-0 flex-col items-center gap-1">
-                <div className="rounded-full p-0.5 ring-2 ring-primary"><Avatar name={s.author?.name ?? "?"} hue={s.author?.hue ?? 290} size={56} /></div>
+                <div className="rounded-full p-0.5 ring-2 ring-primary"><Avatar src={s.author?.avatar_url} name={s.author?.name ?? "?"} hue={s.author?.hue ?? 290} size={56} /></div>
                 <span className="w-full truncate text-center text-[11px]">{s.author?.name}</span>
               </Link>
             ))}
@@ -73,7 +73,7 @@ function Feed() {
             return (
               <article key={p.id} className="overflow-hidden rounded-lg border border-border bg-card">
                 <Link to="/u/$id" params={{ id: p.author_id }} className="flex items-center gap-3 p-3">
-                  <Avatar name={p.author?.name ?? "?"} hue={p.author?.hue ?? 290} size={36} />
+                  <Avatar src={p.author?.avatar_url} name={p.author?.name ?? "?"} hue={p.author?.hue ?? 290} size={36} />
                   <span className="flex-1 font-medium">{p.author?.name}</span>
                   <span className="text-xs text-muted-foreground">{timeAgo(p.created_at)}</span>
                 </Link>

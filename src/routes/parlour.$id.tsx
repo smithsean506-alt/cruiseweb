@@ -10,7 +10,7 @@ export const Route = createFileRoute("/parlour/$id")({
   component: ParlourChat,
 });
 
-interface M { id: string; body: string; sender_id: string; created_at: string; sender: { name: string; hue: number } | null }
+interface M { id: string; body: string; sender_id: string; created_at: string; sender: { name: string; hue: number; avatar_url?: string | null } | null }
 
 function ParlourChat() {
   const { id } = Route.useParams();
@@ -24,7 +24,7 @@ function ParlourChat() {
   const load = useCallback(async () => {
     const [{ data: p }, { data: m }] = await Promise.all([
       supabase.from("parlours").select("name,created_by,pinned_message_id").eq("id", id).maybeSingle(),
-      supabase.from("parlour_messages").select("*, sender:profiles!parlour_messages_sender_id_fkey(name,hue)").eq("parlour_id", id).order("created_at").limit(300),
+      supabase.from("parlour_messages").select("*, sender:profiles!parlour_messages_sender_id_fkey(name,hue,avatar_url)").eq("parlour_id", id).order("created_at").limit(300),
     ]);
     setInfo(p); setMsgs((m as unknown as M[]) || []);
   }, [id]);
@@ -55,7 +55,7 @@ function ParlourChat() {
       <div className="space-y-3">
         {msgs.map((m) => (
           <div key={m.id} className="flex gap-2.5">
-            <Avatar name={m.sender?.name ?? "?"} hue={m.sender?.hue ?? 290} size={32} />
+            <Avatar src={m.sender?.avatar_url} name={m.sender?.name ?? "?"} hue={m.sender?.hue ?? 290} size={32} />
             <div className="min-w-0 flex-1">
               <p className="text-xs text-muted-foreground"><b className="text-foreground">{m.sender?.name}</b> · {timeAgo(m.created_at)}
                 {isOwner && <button onClick={() => pin(m.id)} className="ml-2 text-primary">pin</button>}</p>

@@ -20,33 +20,13 @@ interface Msg {
   read_at: string | null;
   media_url?: string | null;
 }
-interface OtherProfile { id: string; name: string; hue: number; online: boolean }
+interface OtherProfile { id: string; name: string; hue: number; online: boolean; avatar_url: string | null }
 
-async function findOrCreateDm(meId: string, otherId: string): Promise<string> {
-  const { data: mine } = await supabase
-    .from("conversation_members")
-    .select("conversation_id")
-    .eq("user_id", meId);
-  const ids = (mine || []).map((m) => m.conversation_id);
-  if (ids.length) {
-    const { data: shared } = await supabase
-      .from("conversation_members")
-      .select("conversation_id")
-      .eq("user_id", otherId)
-      .in("conversation_id", ids);
-    if (shared && shared.length) return shared[0].conversation_id;
-  }
-  const { data: conv, error } = await supabase
-    .from("conversations")
-    .insert({ kind: "dm", created_by: meId })
-    .select("id")
-    .single();
-  if (error || !conv) throw new Error(error?.message || "Could not start chat");
-  await supabase.from("conversation_members").insert([
-    { conversation_id: conv.id, user_id: meId },
-    { conversation_id: conv.id, user_id: otherId },
-  ]);
-  return conv.id;
+async function findOrCreateDm(_meId: string, otherId: string): Promise<string> {
+  // Server-side, locked: both people opening the chat at once get the same conversation.
+  const { data, error } = await supabase.rpc("get_or_create_dm", { _other: otherId });
+  if (error || !data) throw new Error(error?.message || "Could not start chat");
+  return data as string;
 }
 
 function ChatView() {
@@ -69,7 +49,7 @@ function ChatView() {
     let cancelled = false;
     (async () => {
       const [{ data: prof }, cid] = await Promise.all([
-        supabase.from("profiles").select("id,name,hue,online").eq("id", otherId).maybeSingle(),
+        supabase.from("profiles").select("id,name,hue,online,avatar_url").eq("id", otherId).maybeSingle(),
         findOrCreateDm(user.id, otherId),
       ]);
       if (cancelled) return;
@@ -185,7 +165,7 @@ function ChatView() {
         <Link to="/chats" className="grid h-9 w-9 place-items-center rounded-full text-foreground active:bg-secondary">
           <ArrowLeft size={18} />
         </Link>
-        <Avatar name={personName} hue={personHue} size={40} />
+        <Avatar src={other?.avatar_url} name={personName} hue={personHue} size={40} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-lg leading-none">{personName}</p>
           <p className="text-[11px] text-muted-foreground">

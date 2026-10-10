@@ -52,7 +52,7 @@ function GridPage() {
     let active = true;
     const load = async () => {
       const [{ data, error: readError }, { data: own }] = await Promise.all([
-        supabase.from("profiles").select("id,name,bio,vibe,hue,online,interests,kinks,looking_for,age,ethnicity,body_type,position,avatar_url,live_until").neq("id", user.id).limit(120),
+        supabase.from("profiles").select("id,name,bio,vibe,hue,online,interests,kinks,looking_for,age,ethnicity,body_type,position,avatar_url,live_until").neq("id", user.id).order("online", { ascending: false }).order("last_seen", { ascending: false }).limit(200),
         supabase.from("profiles").select("live_until").eq("id", user.id).maybeSingle(),
       ]);
       if (!active) return;

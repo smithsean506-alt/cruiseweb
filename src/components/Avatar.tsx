@@ -3,9 +3,11 @@ interface AvatarProps {
   hue: number;
   size?: number;
   className?: string;
+  src?: string | null;
 }
 
-export function Avatar({ name, hue, size = 56, className = "" }: AvatarProps) {
+export function Avatar({ name, hue, size = 56, className = "", src }: AvatarProps) {
+  if (src) return <img src={src} alt={name} width={size} height={size} className={`shrink-0 rounded-full object-cover ${className}`} style={{ width: size, height: size }} />;
   const initials = name
     .split(" ")
     .map(w => w[0])

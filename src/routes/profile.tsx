@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { AboutMeEditor } from "@/components/AboutMeEditor";
+import { useMyProfile } from "@/hooks/use-my-profile";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [{ title: "Your profile — CRUISE" }] }),
@@ -16,21 +17,20 @@ export const Route = createFileRoute("/profile")({
 function ProfilePage() {
   const navigate = useNavigate();
   const { user } = useSession();
-  const [name, setName] = useState("Cruiser");
-  const [hue, setHue] = useState(290);
-  const [bio, setBio] = useState("");
-  const [interests, setInterests] = useState<string[]>([]);
-
+  const { profile } = useMyProfile(user?.id);
+  const name = profile?.name ?? "Cruiser", hue = profile?.hue ?? 290, bio = profile?.bio ?? "", interests = profile?.interests ?? [];
+  const [counts, setCounts] = useState({ visits: 0, followers: 0, matches: 0 });
   useEffect(() => {
     if (!user) return;
-    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle().then(({ data }) => {
-      if (data) {
-        setName(data.name);
-        setHue(data.hue);
-        setBio(data.bio || "");
-        setInterests(data.interests || []);
-      }
-    });
+    const load = () => Promise.all([
+      supabase.from("visits").select("*", { count: "exact", head: true }).eq("profile_id", user.id),
+      supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", user.id),
+      supabase.from("ai_matches").select("*", { count: "exact", head: true }).eq("user_id", user.id).eq("action", "like"),
+    ]).then(([v, f, m]) => setCounts({ visits: v.count ?? 0, followers: f.count ?? 0, matches: m.count ?? 0 }));
+    load();
+    const ch = supabase.channel("me-stats").on("postgres_changes", { event: "*", schema: "public", table: "visits", filter: `profile_id=eq.${user.id}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "follows" }, load).subscribe();
+    return () => { supabase.removeChannel(ch); };
   }, [user]);
 
   const onLogout = async () => {
@@ -39,9 +39,9 @@ function ProfilePage() {
   };
 
   const stats = [
-    { label: "Cruised", value: "—" },
-    { label: "Matches", value: "—" },
-    { label: "Pinned", value: "—" },
+    { label: "Cruised", value: counts.visits },
+    { label: "Followers", value: counts.followers },
+    { label: "Liked", value: counts.matches },
   ];
 
   return (
@@ -56,7 +56,7 @@ function ProfilePage() {
 
       <section className="mx-5 mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a1648] to-[#1a0f30] p-5 shadow-glow ring-1 ring-border">
         <div className="flex items-center gap-4">
-          <Avatar name={name} hue={hue} size={72} />
+          {profile?.avatar_url ? <img src={profile.avatar_url} alt={name} className="h-[72px] w-[72px] rounded-full object-cover" /> : <Avatar name={name} hue={hue} size={72} />}
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Member</p>
             <h2 className="font-display text-3xl leading-none">{name}</h2>

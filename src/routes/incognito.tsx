@@ -17,7 +17,7 @@ function Incognito() {
     <SubPage title="Incognito" back="/settings">
       <div className="grid place-items-center py-6">
         <div className="relative">
-          <Avatar name={profile?.name ?? "Me"} hue={profile?.hue ?? 290} size={120} className={on ? "opacity-40 blur-[2px]" : ""} />
+          <Avatar src={profile?.avatar_url} name={profile?.name ?? "Me"} hue={profile?.hue ?? 290} size={120} className={on ? "opacity-40 blur-[2px]" : ""} />
           {on && <VenetianMask size={64} className="absolute inset-0 m-auto text-foreground" />}
         </div>
         <p className="mt-4 text-center text-sm text-muted-foreground">{on ? "You're hidden. Only guys you both follow can see you." : "You're visible on the grid to everyone nearby."}</p>

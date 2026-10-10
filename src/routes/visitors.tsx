@@ -9,7 +9,7 @@ export const Route = createFileRoute("/visitors")({
   component: Visitors,
 });
 
-interface V { id: string; visitor_id: string; created_at: string; v: { name: string; hue: number } | null }
+interface V { id: string; visitor_id: string; created_at: string; v: { name: string; hue: number; avatar_url?: string | null } | null }
 
 function Visitors() {
   const { user } = useRequireUser();
@@ -17,7 +17,7 @@ function Visitors() {
   const load = useCallback(async () => {
     if (!user) return;
     const since = new Date(Date.now() - 7 * 864e5).toISOString();
-    const { data } = await supabase.from("visits").select("id,visitor_id,created_at, v:profiles!visits_visitor_id_fkey(name,hue)").eq("profile_id", user.id).gte("created_at", since).order("created_at", { ascending: false });
+    const { data } = await supabase.from("visits").select("id,visitor_id,created_at, v:profiles!visits_visitor_id_fkey(name,hue,avatar_url)").eq("profile_id", user.id).gte("created_at", since).order("created_at", { ascending: false });
     const seen = new Set<string>();
     setList(((data as unknown as V[]) || []).filter((x) => !seen.has(x.visitor_id) && seen.add(x.visitor_id)));
   }, [user]);
@@ -33,7 +33,7 @@ function Visitors() {
       <ul className="mt-4 divide-y divide-border rounded-lg bg-card ring-1 ring-border">
         {list.map((x) => (
           <li key={x.id}><Link to="/u/$id" params={{ id: x.visitor_id }} className="flex items-center gap-3 px-4 py-3 active:bg-secondary">
-            <Avatar name={x.v?.name ?? "?"} hue={x.v?.hue ?? 290} size={40} /><span className="flex-1">{x.v?.name ?? "Someone"}</span>
+            <Avatar src={x.v?.avatar_url} name={x.v?.name ?? "?"} hue={x.v?.hue ?? 290} size={40} /><span className="flex-1">{x.v?.name ?? "Someone"}</span>
             <span className="text-xs text-muted-foreground">{timeAgo(x.created_at)}</span></Link></li>
         ))}
         {list.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted-foreground">No visitors yet this week.</li>}
