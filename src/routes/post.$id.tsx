@@ -11,7 +11,7 @@ export const Route = createFileRoute("/post/$id")({
   component: PostDetail,
 });
 
-interface Comment { id: string; body: string; user_id: string; created_at: string; author: { name: string; hue: number } | null }
+interface Comment { id: string; body: string; user_id: string; created_at: string; author: { name: string; hue: number; avatar_url?: string | null } | null }
 
 function PostDetail() {
   const { id } = Route.useParams();
@@ -23,7 +23,7 @@ function PostDetail() {
   const load = useCallback(async () => {
     const [{ data: p }, { data: c }] = await Promise.all([
       supabase.from("posts").select(POST_SELECT).eq("id", id).maybeSingle(),
-      supabase.from("post_comments").select("*, author:profiles!post_comments_user_id_fkey(name,hue)").eq("post_id", id).order("created_at"),
+      supabase.from("post_comments").select("*, author:profiles!post_comments_user_id_fkey(name,hue,avatar_url)").eq("post_id", id).order("created_at"),
     ]);
     setPost(p as unknown as PostRow); setComments((c as unknown as Comment[]) || []);
   }, [id]);
@@ -50,7 +50,7 @@ function PostDetail() {
       {!post ? <p className="text-muted-foreground">Loading…</p> : (
         <>
           <Link to="/u/$id" params={{ id: post.author_id }} className="flex items-center gap-3">
-            <Avatar name={post.author?.name ?? "?"} hue={post.author?.hue ?? 290} size={40} />
+            <Avatar src={post.author?.avatar_url} name={post.author?.name ?? "?"} hue={post.author?.hue ?? 290} size={40} />
             <span className="font-medium">{post.author?.name}</span>
             <span className="text-xs text-muted-foreground">{timeAgo(post.created_at)}</span>
           </Link>
@@ -63,7 +63,7 @@ function PostDetail() {
           <ul className="mt-2 space-y-3">
             {comments.map((c) => (
               <li key={c.id} className="flex gap-2.5">
-                <Avatar name={c.author?.name ?? "?"} hue={c.author?.hue ?? 290} size={30} />
+                <Avatar src={c.author?.avatar_url} name={c.author?.name ?? "?"} hue={c.author?.hue ?? 290} size={30} />
                 <div className="text-sm"><span className="font-medium">{c.author?.name}</span> {c.body}
                   <span className="ml-2 text-xs text-muted-foreground">{timeAgo(c.created_at)}</span></div>
               </li>
