@@ -17,6 +17,7 @@ interface ChatRow {
   name: string;
   hue: number;
   online: boolean;
+  avatar: string | null;
   last: string;
   time: string;
   unread: number;
@@ -108,6 +109,7 @@ function ChatsPage() {
             name: prof?.name ?? "Cruiser",
             hue: prof?.hue ?? 290,
             online: prof?.online ?? false,
+            avatar: (prof as { avatar_url?: string | null } | undefined)?.avatar_url ?? null,
             last: last ? (last.kind === "ephemeral_photo" ? "Disappearing photo" : last.kind === "voice" ? "Voice message" : last.body || "—") : "Say hi 👋",
             time: last ? formatTime(last.created_at) : "",
             unread,
@@ -145,7 +147,7 @@ function ChatsPage() {
             <li key={c.conversationId}>
               <Link to="/chat/$id" params={{ id: c.otherId }} className="flex items-center gap-3 px-5 py-3 active:bg-secondary/60">
                 <div className="relative">
-                  <Avatar name={c.name} hue={c.hue} size={52} />
+                  <Avatar src={c.avatar} name={c.name} hue={c.hue} size={52} />
                   {c.online && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-success ring-2 ring-background" />}
                 </div>
                 <div className="min-w-0 flex-1">
