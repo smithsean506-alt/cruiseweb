@@ -57,6 +57,13 @@
       "when": 1791611223895,
       "tag": "0007_messages_kind_image",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794304458607,
+      "tag": "0008_allow_expired_ephemeral_photo_cleanup",
+      "breakpoints": true
     }
   ]
 }
