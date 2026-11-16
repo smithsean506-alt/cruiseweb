@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /** Desktop (signed out) asks for a fresh 5-minute QR token. */
 export const createQrToken = createServerFn({ method: "POST" }).handler(async () => {
@@ -24,4 +25,23 @@ export const redeemQrToken = createServerFn({ method: "POST" })
     await supabaseAdmin.from("qr_sessions").delete().eq("token", data.token);
     if (error || !link.properties?.hashed_token) return { status: "expired" as const };
     return { status: "ok" as const, tokenHash: link.properties.hashed_token };
+  });
+
+/** A signed-in phone can claim a live QR token without direct table access. */
+export const claimQrToken = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ token: z.string().min(32).max(80) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: claimed, error } = await supabaseAdmin
+      .from("qr_sessions")
+      .update({ user_id: context.userId, claimed: true })
+      .eq("token", data.token)
+      .eq("claimed", false)
+      .is("user_id", null)
+      .gt("expires_at", new Date().toISOString())
+      .select("token")
+      .maybeSingle();
+    if (error) throw new Error("Could not approve this sign-in.");
+    return { ok: Boolean(claimed) };
   });

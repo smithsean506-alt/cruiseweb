@@ -64,6 +64,20 @@
       "when": 1794304458607,
       "tag": "0008_allow_expired_ephemeral_photo_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794813444024,
+      "tag": "0009_restrict_social_engagement_and_qr_session_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794813582908,
+      "tag": "0010_limit_engagement_rpc_to_signed_in_users",
+      "breakpoints": true
     }
   ]
 }

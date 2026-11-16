@@ -24,9 +24,9 @@ function ProfilePage() {
     if (!user) return;
     const load = () => Promise.all([
       supabase.from("visits").select("*", { count: "exact", head: true }).eq("profile_id", user.id),
-      supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", user.id),
+      supabase.rpc("get_followers_count", { _profile: user.id }),
       supabase.from("ai_matches").select("*", { count: "exact", head: true }).eq("user_id", user.id).eq("action", "like"),
-    ]).then(([v, f, m]) => setCounts({ visits: v.count ?? 0, followers: f.count ?? 0, matches: m.count ?? 0 }));
+    ]).then(([v, f, m]) => setCounts({ visits: v.count ?? 0, followers: Number(f.data ?? 0), matches: m.count ?? 0 }));
     load();
     const ch = supabase.channel("me-stats").on("postgres_changes", { event: "*", schema: "public", table: "visits", filter: `profile_id=eq.${user.id}` }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "follows" }, load).subscribe();

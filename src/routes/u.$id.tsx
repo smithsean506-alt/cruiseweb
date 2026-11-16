@@ -22,13 +22,13 @@ function UserProfile() {
   useEffect(() => {
     if (!user) return;
     const load = async () => {
-      const [{ data }, { count }, { data: f }, { data: ps }] = await Promise.all([
+      const [{ data }, { data: followerCount }, { data: f }, { data: ps }] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
-        supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", id),
+        supabase.rpc("get_followers_count", { _profile: id }),
         supabase.from("follows").select("follower_id").eq("follower_id", user.id).eq("following_id", id),
         supabase.from("posts").select("id,image_url,caption").eq("author_id", id).eq("kind", "feed").order("created_at", { ascending: false }).limit(12),
       ]);
-      setP(data); setFollowers(count ?? 0); setFollowing(!!f?.length); setPosts(ps || []);
+      setP(data); setFollowers(Number(followerCount ?? 0)); setFollowing(!!f?.length); setPosts(ps || []);
     };
     load();
     if (user.id !== id) supabase.from("visits").insert({ visitor_id: user.id, profile_id: id }).then(() => {});

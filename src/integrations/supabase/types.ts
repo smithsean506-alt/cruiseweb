@@ -672,7 +672,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_followers_count: { Args: { _profile: string }; Returns: number }
       get_or_create_dm: { Args: { _other: string }; Returns: string }
+      get_posts_engagement: {
+        Args: { _post_ids: string[] }
+        Returns: {
+          comments_count: number
+          liked_by_me: boolean
+          likes_count: number
+          post_id: string
+        }[]
+      }
       is_blocked: { Args: { _a: string; _b: string }; Returns: boolean }
       is_conversation_member: {
         Args: { _conv: string; _user: string }
