@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { SubPage } from "@/components/Page";
 import { useSession } from "@/hooks/use-session";
+import { supabase } from "@/integrations/supabase/client";
 import { claimQrToken, createQrToken, redeemQrToken } from "@/lib/qr.functions";
 
 export const Route = createFileRoute("/qr")({
