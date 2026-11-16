@@ -4,7 +4,7 @@ import { Heart, Send, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { SubPage, useRequireUser, timeAgo } from "@/components/Page";
 import { supabase } from "@/integrations/supabase/client";
-import { POST_SELECT, toggleLike, type PostRow } from "./feed";
+import { POST_SELECT, toggleLike, withPostEngagement, type PostRow } from "./feed";
 
 export const Route = createFileRoute("/post/$id")({
   head: () => ({ meta: [{ title: "Post — CRUISE" }, { name: "description", content: "A post on CRUISE." }, { property: "og:title", content: "Post — CRUISE" }, { property: "og:description", content: "A post on CRUISE." }] }),
@@ -25,7 +25,8 @@ function PostDetail() {
       supabase.from("posts").select(POST_SELECT).eq("id", id).maybeSingle(),
       supabase.from("post_comments").select("*, author:profiles!post_comments_user_id_fkey(name,hue,avatar_url)").eq("post_id", id).order("created_at"),
     ]);
-    setPost(p as unknown as PostRow); setComments((c as unknown as Comment[]) || []);
+    const enriched = p ? await withPostEngagement([p as unknown as Omit<PostRow, "likes_count" | "comments_count" | "liked_by_me">]) : [];
+    setPost(enriched[0] ?? null); setComments((c as unknown as Comment[]) || []);
   }, [id]);
   useEffect(() => {
     if (!user) return;
@@ -43,7 +44,7 @@ function PostDetail() {
     setText(""); load();
   };
   const del = async () => { await supabase.from("posts").delete().eq("id", id); navigate({ to: "/feed" }); };
-  const liked = !!user && !!post?.likes.some((l) => l.user_id === user.id);
+  const liked = !!user && !!post?.liked_by_me;
 
   return (
     <SubPage title="Post" back="/feed" action={post && user?.id === post.author_id ? <button onClick={del} aria-label="Delete post" className="grid h-10 w-10 place-items-center rounded-full bg-secondary"><Trash2 size={16} /></button> : null}>
@@ -57,7 +58,7 @@ function PostDetail() {
           {post.image_url && <img src={post.image_url} alt={post.caption || "Post"} className="mt-4 w-full rounded-lg object-cover" />}
           {post.caption && <p className="mt-3">{post.caption}</p>}
           <button onClick={() => user && toggleLike(post, user.id).then(load)} className="mt-3 flex items-center gap-1.5 text-sm">
-            <Heart size={22} className={liked ? "fill-primary text-primary" : ""} /> {post.likes.length} likes
+            <Heart size={22} className={liked ? "fill-primary text-primary" : ""} /> {post.likes_count} likes
           </button>
           <h2 className="mt-6 text-xs uppercase tracking-widest text-muted-foreground">Comments</h2>
           <ul className="mt-2 space-y-3">

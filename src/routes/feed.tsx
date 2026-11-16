@@ -18,12 +18,23 @@ export const Route = createFileRoute("/feed")({
 });
 
 export interface PostRow { id: string; author_id: string; kind: string; image_url: string | null; caption: string; created_at: string; expires_at: string | null;
-  author: { name: string; hue: number; avatar_url?: string | null } | null; likes: { user_id: string }[]; comments: { id: string }[] }
+  author: { name: string; hue: number; avatar_url?: string | null } | null; likes_count: number; comments_count: number; liked_by_me: boolean }
 
-export const POST_SELECT = "*, author:profiles!posts_author_id_fkey(name,hue,avatar_url), likes:post_likes(user_id), comments:post_comments(id)";
+export const POST_SELECT = "*, author:profiles!posts_author_id_fkey(name,hue,avatar_url)";
+
+export async function withPostEngagement<T extends { id: string }>(rows: T[]): Promise<(T & { likes_count: number; comments_count: number; liked_by_me: boolean })[]> {
+  if (!rows.length) return [];
+  const { data, error } = await supabase.rpc("get_posts_engagement", { _post_ids: rows.map((row) => row.id) });
+  if (error) throw error;
+  const counts = new Map((data ?? []).map((entry) => [entry.post_id, entry]));
+  return rows.map((row) => {
+    const engagement = counts.get(row.id);
+    return { ...row, likes_count: Number(engagement?.likes_count ?? 0), comments_count: Number(engagement?.comments_count ?? 0), liked_by_me: Boolean(engagement?.liked_by_me) };
+  });
+}
 
 export async function toggleLike(post: PostRow, me: string) {
-  const liked = post.likes.some((l) => l.user_id === me);
+  const liked = post.liked_by_me;
   if (liked) await supabase.from("post_likes").delete().eq("post_id", post.id).eq("user_id", me);
   else await supabase.from("post_likes").insert({ post_id: post.id, user_id: me });
 }
@@ -33,7 +44,8 @@ function Feed() {
   const [posts, setPosts] = useState<PostRow[]>([]);
   const load = useCallback(async () => {
     const { data } = await supabase.from("posts").select(POST_SELECT).order("created_at", { ascending: false }).limit(60);
-    setPosts(((data as unknown as PostRow[]) || []).filter((p) => !p.expires_at || new Date(p.expires_at) > new Date()));
+    const live = ((data as unknown as Omit<PostRow, "likes_count" | "comments_count" | "liked_by_me">[]) || []).filter((p) => !p.expires_at || new Date(p.expires_at) > new Date());
+    setPosts(await withPostEngagement(live));
   }, []);
   useEffect(() => {
     if (!user) return;
@@ -69,7 +81,7 @@ function Feed() {
         <div className="mt-4 space-y-5 pb-6">
           {feed.length === 0 && <p className="py-16 text-center text-muted-foreground">No posts yet. Be the first — tap Post.</p>}
           {feed.map((p) => {
-            const liked = !!user && p.likes.some((l) => l.user_id === user.id);
+            const liked = !!user && p.liked_by_me;
             return (
               <article key={p.id} className="overflow-hidden rounded-lg border border-border bg-card">
                 <Link to="/u/$id" params={{ id: p.author_id }} className="flex items-center gap-3 p-3">
@@ -83,9 +95,9 @@ function Feed() {
                 </Link>
                 <div className="flex items-center gap-4 px-3 py-2.5">
                   <button onClick={() => user && toggleLike(p, user.id)} className="flex items-center gap-1 text-sm" aria-label="Like">
-                    <Heart size={20} className={liked ? "fill-primary text-primary" : ""} /> {p.likes.length}
+                    <Heart size={20} className={liked ? "fill-primary text-primary" : ""} /> {p.likes_count}
                   </button>
-                  <Link to="/post/$id" params={{ id: p.id }} className="flex items-center gap-1 text-sm"><MessageCircle size={20} /> {p.comments.length}</Link>
+                  <Link to="/post/$id" params={{ id: p.id }} className="flex items-center gap-1 text-sm"><MessageCircle size={20} /> {p.comments_count}</Link>
                 </div>
                 {p.image_url && p.caption && <p className="px-3 pb-3 text-sm">{p.caption}</p>}
               </article>

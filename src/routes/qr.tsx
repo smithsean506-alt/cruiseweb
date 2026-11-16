@@ -4,8 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { SubPage } from "@/components/Page";
 import { useSession } from "@/hooks/use-session";
-import { supabase } from "@/integrations/supabase/client";
-import { createQrToken, redeemQrToken } from "@/lib/qr.functions";
+import { claimQrToken, createQrToken, redeemQrToken } from "@/lib/qr.functions";
 
 export const Route = createFileRoute("/qr")({
   validateSearch: (s) => z.object({ claim: z.string().optional() }).parse(s),
@@ -19,6 +18,7 @@ function QrPage() {
   const navigate = useNavigate();
   const create = useServerFn(createQrToken);
   const redeem = useServerFn(redeemQrToken);
+  const claim = useServerFn(claimQrToken);
   const [token, setToken] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [left, setLeft] = useState(300);
@@ -26,8 +26,8 @@ function QrPage() {
   // Phone side: approve the desktop
   const approve = async () => {
     if (!user || !claim) return;
-    const { error } = await supabase.from("qr_sessions").update({ user_id: user.id, claimed: true }).eq("token", claim);
-    setStatus(error ? "That code expired. Generate a new one." : "Approved! Your desktop is signing in.");
+    const result = await claim({ data: { token: claim } });
+    setStatus(result.ok ? "Approved! Your desktop is signing in." : "That code expired or was already used. Generate a new one.");
   };
 
   // Desktop side: generate + poll
