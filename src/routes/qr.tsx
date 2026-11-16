@@ -18,7 +18,7 @@ function QrPage() {
   const navigate = useNavigate();
   const create = useServerFn(createQrToken);
   const redeem = useServerFn(redeemQrToken);
-  const claim = useServerFn(claimQrToken);
+  const claimQr = useServerFn(claimQrToken);
   const [token, setToken] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [left, setLeft] = useState(300);
@@ -26,7 +26,7 @@ function QrPage() {
   // Phone side: approve the desktop
   const approve = async () => {
     if (!user || !claim) return;
-    const result = await claim({ data: { token: claim } });
+    const result = await claimQr({ data: { token: claim } });
     setStatus(result.ok ? "Approved! Your desktop is signing in." : "That code expired or was already used. Generate a new one.");
   };
 
