@@ -5,3 +5,4 @@
 - [ ] Add safe disappearing photo messages with a ten-second view window and honest screenshot limitations.
 - [ ] Check login/onboarding and upload flows; fix defects found through preview testing.
 - [ ] Verify desktop/mobile layout and central signed-in flows; record remaining blockers.
+- [ ] Audit live user-facing flows after reported parlour failures; fix verified defects and verify what can be tested without impersonating users.
