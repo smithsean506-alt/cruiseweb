@@ -25,6 +25,7 @@ export type Database = {
           score: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           created_at?: string
@@ -53,6 +54,7 @@ export type Database = {
           blocker_id: string
           created_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -88,6 +90,7 @@ export type Database = {
           typing_until: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           joined_at?: string
@@ -127,6 +130,7 @@ export type Database = {
           kind: string
           last_message_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -161,6 +165,7 @@ export type Database = {
           opened_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           created_at?: string
@@ -202,6 +207,7 @@ export type Database = {
           follower_id: string
           following_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -243,6 +249,7 @@ export type Database = {
           read_at: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           conversation_id: string
@@ -293,6 +300,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           joined_at?: string
           parlour_id: string
@@ -330,6 +338,7 @@ export type Database = {
           parlour_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -371,6 +380,7 @@ export type Database = {
           name: string
           pinned_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -407,6 +417,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -444,6 +455,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -481,6 +493,7 @@ export type Database = {
           image_url: string | null
           kind: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           caption?: string
@@ -539,6 +552,7 @@ export type Database = {
           updated_at: string
           vibe: string | null
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           avatar_url?: string | null
@@ -607,6 +621,7 @@ export type Database = {
           token: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           claimed?: boolean
           created_at?: string
@@ -638,6 +653,7 @@ export type Database = {
           profile_id: string
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
