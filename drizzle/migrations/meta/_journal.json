@@ -78,6 +78,13 @@
       "when": 1794813582908,
       "tag": "0010_limit_engagement_rpc_to_signed_in_users",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796270547167,
+      "tag": "0011_paid_custom_backgrounds",
+      "breakpoints": true
     }
   ]
 }

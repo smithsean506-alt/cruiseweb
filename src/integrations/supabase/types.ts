@@ -155,6 +155,44 @@ export type Database = {
           },
         ]
       }
+      custom_background_entitlements: {
+        Row: {
+          paypal_capture_id: string
+          purchased_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          paypal_capture_id: string
+          purchased_at?: string
+          user_id: string
+        }
+        Update: {
+          paypal_capture_id?: string
+          purchased_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      custom_background_preferences: {
+        Row: {
+          background_key: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          background_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          background_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_matches: {
         Row: {
           action: string | null
