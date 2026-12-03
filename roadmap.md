@@ -1,4 +1,10 @@
 # CRUISE roadmap
+- [ ] Refresh CRUISE branding with a moustache mark, three-column 3:4 profile cards, compact feed, and more expressive signup screen.
+- [ ] Fix one-tap chat opening, realtime message/list updates, and secure ten-second disappearing-photo send/view behavior.
+- [ ] Show live people in the feed and refresh the most-liked status highlight every 30 seconds.
+- [ ] Build paid user-customizable backgrounds at R99 once PayPal checkout is implemented and verified.
+- [ ] Wait for the user's accurate homepage title and description; do not claim a Google rank or add false verification/admin credentials.
+- [ ] Verify desktop/mobile and signed-in core flows; report any flows blocked by missing accounts or choices.
 - [ ] Replace corkboard wording and visuals with a distinct gay dating, black/violet/grey mobile-first design that scales to desktop.
 - [ ] Optimize nearby grid with working search/filter and real profile photos.
 - [ ] Add five-minute live spotlight carousel with realtime updates.
