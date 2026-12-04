@@ -1,4 +1,9 @@
 # CRUISE roadmap
+- [ ] Apply the supplied PDF visual system across existing screens only, preserving current data, routes and behavior.
+- [ ] Activate the affiliate incentive after the user confirms what qualifies a referred signup; keep the saved R50 / 10% / R500 / 10,000-follower rules.
+- [ ] Prepare an affiliate announcement; do not send a bulk campaign through the app’s transactional email channel.
+- [ ] Apply the visual system to Meet Check-in only if the user confirms whether to build its missing underlying feature.
+- [ ] Verify the redesigned screens at 390px and desktop; check every route has unique social metadata.
 - [ ] Refresh CRUISE branding with a moustache mark, three-column 3:4 profile cards, compact feed, and more expressive signup screen.
 - [ ] Fix one-tap chat opening, realtime message/list updates, and secure ten-second disappearing-photo send/view behavior.
 - [ ] Show live people in the feed and refresh the most-liked status highlight every 30 seconds.
